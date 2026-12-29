@@ -1,0 +1,6 @@
+{
+  "name": "مسار — القيادة والركن الذاتي والتشغيل عن بُعد",
+  "description": "نظام ذكي متصل بكمبيوتر السيارة (OBD-II) عبر البلوتوث مع أوضاع القيادة والركن الذاتي والتشغيل عن بُعد ومساعد الذكاء الاصطناعي.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

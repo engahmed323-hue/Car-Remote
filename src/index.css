@@ -2,21 +2,32 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: "Cairo", "IBM Plex Sans Arabic", system-ui, sans-serif;
-  --font-sans: "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-display: "Cairo", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans Arabic", "Plus Jakarta Sans", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
   html {
-    background-color: #0b0d10;
+    background-color: #090b0e;
     color: #f3f5f7;
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html[dir="ltr"] {
+    --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+    --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  }
+
+  html[dir="rtl"] {
+    --font-display: "Cairo", "IBM Plex Sans Arabic", system-ui, sans-serif;
+    --font-sans: "IBM Plex Sans Arabic", system-ui, sans-serif;
   }
 
   body {
-    background-color: #0b0d10;
+    background-color: #090b0e;
     color: #f3f5f7;
     overflow-x: hidden;
   }
@@ -29,41 +40,6 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
-}
-
-/* Custom sleek automotive range slider */
-input[type="range"].cockpit-slider {
-  -webkit-appearance: none;
-  appearance: none;
-  background: rgba(255, 255, 255, 0.1);
-  height: 6px;
-  border-radius: 999px;
-  outline: none;
-}
-
-input[type="range"].cockpit-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 18px;
-  height: 18px;
-  border-radius: 999px;
-  background: #10b981;
-  border: 2px solid #0b0d10;
-  cursor: pointer;
-  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-input[type="range"].cockpit-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.12);
-}
-
-input[type="range"].cockpit-slider::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
-  border-radius: 999px;
-  background: #10b981;
-  border: 2px solid #0b0d10;
-  cursor: pointer;
 }
 
 @media (prefers-reduced-motion: reduce) {

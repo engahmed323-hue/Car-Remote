@@ -1,6 +1,6 @@
 {
-  "appId": "com.masar.caralarm",
-  "appName": "مسار",
+  "appId": "com.marasi.caralarm",
+  "appName": "marasi",
   "webDir": "dist",
   "server": {
     "androidScheme": "https"

@@ -83,6 +83,6 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Masar-Car-Alarm-APK
+          name: Marasi-Car-Alarm-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30

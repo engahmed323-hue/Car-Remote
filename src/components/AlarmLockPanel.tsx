@@ -135,7 +135,7 @@ export function AlarmLockPanel({
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "masar_esp32_alarm.ino";
+    a.download = "marasi_esp32_alarm.ino";
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -355,7 +355,7 @@ export function AlarmLockPanel({
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] p-4 sm:px-6">
           <div>
             <h2 className="font-display text-sm font-semibold text-white">
-              masar_esp32_alarm.ino
+              marasi_esp32_alarm.ino
             </h2>
             <p className="mt-0.5 text-xs text-amber-300/80">
               {lang === "ar"

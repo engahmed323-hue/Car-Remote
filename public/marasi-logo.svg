@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="marasiBg" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#171C24" />
+      <stop offset="100%" stop-color="#0B0E12" />
+    </linearGradient>
+    <linearGradient id="marasiRim" x1="10" y1="6" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.7" />
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0.35" />
+    </linearGradient>
+    <linearGradient id="marasiM" x1="16" y1="18" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="65%" stop-color="#CBD5E1" />
+      <stop offset="100%" stop-color="#34D399" />
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="58" height="58" rx="16" fill="url(#marasiBg)" stroke="url(#marasiRim)" stroke-width="2" />
+  <path
+    d="M17 44V24.5C17 22.8 18.9 21.8 20.3 22.7L32 31.2L43.7 22.7C45.1 21.8 47 22.8 47 24.5V44"
+    stroke="url(#marasiM)"
+    stroke-width="4.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M25.5 16.5C27.3 14.9 29.5 14 32 14C34.5 14 36.7 14.9 38.5 16.5"
+    stroke="#34D399"
+    stroke-width="2.4"
+    stroke-linecap="round"
+  />
+  <circle cx="32" cy="40.5" r="2.6" fill="#34D399" />
+</svg>

@@ -71,7 +71,7 @@ export interface Translations {
 }
 
 const AR: Translations = {
-  brand: "مسار",
+  brand: "marasi",
   navRemote: "الريموت",
   navWiring: "التوصيل",
   navCode: "الكود",
@@ -152,7 +152,7 @@ const AR: Translations = {
 };
 
 const EN: Translations = {
-  brand: "Masar",
+  brand: "marasi",
   navRemote: "Remote",
   navWiring: "Wiring",
   navCode: "Firmware",

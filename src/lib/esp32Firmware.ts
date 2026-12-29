@@ -135,7 +135,7 @@ export function generateEsp32ArduinoCode(config: AlarmConfig): string {
   const shockThresholdMs = config.sensitivity === "high" ? 60 : config.sensitivity === "low" ? 320 : 160;
 
   return `/*
- * مسار — وحدة الإنذار والتحكم بالأقفال ورفع الزجاج عبر البلوتوث (ESP32 BLE)
+ * marasi — وحدة الإنذار والتحكم بالأقفال ورفع الزجاج عبر البلوتوث (ESP32 BLE)
  * نسخة محمية بـ 3 طبقات أمان لمنع أي هاتف غريب من فتح السيارة:
  *   1) توقيع مشفّر لكل أمر بـ HMAC-SHA256 + رقم عشوائي متغير (Rolling Nonce) لمنع نسخ/إعادة الإشارة.
  *   2) اقتران بلوتوث مشفّر (BLE MITM Bonding) برمز إقران 6 أرقام.
@@ -154,7 +154,7 @@ export function generateEsp32ArduinoCode(config: AlarmConfig): string {
 #include <mbedtls/md.h>
 #include <esp_system.h>
 
-// معرفات GATT مطابقة تماماً لتطبيق «مسار»
+// معرفات GATT مطابقة تماماً لتطبيق «marasi»
 #define SERVICE_UUID        "${ESP32_ALARM_SERVICE_UUID}"
 #define CHAR_RX_UUID        "${ESP32_ALARM_RX_CHAR_UUID}"
 #define CHAR_TX_UUID        "${ESP32_ALARM_TX_CHAR_UUID}"
@@ -479,7 +479,7 @@ class RxCallbacks : public BLECharacteristicCallbacks {
 
 void setup() {
   Serial.begin(115200);
-  prefs.begin("masar_sec", false);
+  prefs.begin("marasi_sec", false);
   allowedPhoneMac = prefs.getString("owner_mac", "");
 
   pinMode(PIN_RELAY_LOCK, OUTPUT);
@@ -498,7 +498,7 @@ void setup() {
   digitalWrite(PIN_RELAY_HAZARD, RELAY_OFF);
   digitalWrite(PIN_RELAY_WINDOW, RELAY_OFF);
 
-  BLEDevice::init("Masar-ESP32-Alarm");
+  BLEDevice::init("Marasi-ESP32-Alarm");
   BLEDevice::setEncryptionLevel(ESP_BLE_SEC_ENCRYPT_MITM);
 
   // تفعيل تشفير البلوتوث مع رمز إقران 6 أرقام (Passkey Bonding)
@@ -532,7 +532,7 @@ void setup() {
   advertising->setScanResponse(true);
   BLEDevice::startAdvertising();
 
-  Serial.println("Masar ESP32 Alarm (HMAC-SHA256 + Passkey Bonded) Ready.");
+  Serial.println("Marasi ESP32 Alarm (HMAC-SHA256 + Passkey Bonded) Ready.");
   if (allowedPhoneMac.length() > 0) {
     Serial.println("Locked to owner MAC: " + allowedPhoneMac);
   } else {

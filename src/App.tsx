@@ -105,7 +105,7 @@ export function App() {
 
   const [alarmState, setAlarmState] = useState<Esp32AlarmState>({
     connectionMode: "simulation",
-    deviceName: "Masar-ESP32-Alarm",
+    deviceName: "Marasi-ESP32-Alarm",
     locked: true,
     armed: true,
     alarmTriggered: false,
@@ -141,7 +141,7 @@ export function App() {
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-    document.title = lang === "ar" ? "مسار — مفتاح السيارة الذكي" : "Masar — Smart Car Key";
+    document.title = lang === "ar" ? "marasi — مفتاح السيارة الذكي" : "marasi — Smart Car Key";
     try {
       localStorage.setItem(LANG_KEY, lang);
     } catch {
@@ -598,15 +598,17 @@ export function App() {
       {/* Minimal 3-Zone Sticky Header */}
       <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-[#090B0E]/85 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-          {/* Zone 1: Brand Mark */}
+          {/* Zone 1: Marasi Brand Mark */}
           <div className="flex shrink-0 items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/12 bg-white/[0.04]">
-              <svg viewBox="0 0 24 24" className="h-4 w-4 text-emerald-400" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 2L4 6v6c0 5 3.5 9.5 8 10 4.5-.5 8-5 8-10V6l-8-4z" />
-                <circle cx="12" cy="11" r="2" />
-              </svg>
-            </div>
-            <span className="font-display text-base font-semibold tracking-tight text-white">
+            <img
+              src="/marasi-logo.svg"
+              alt="marasi"
+              className="h-9 w-9 shrink-0 rounded-xl shadow-[0_0_24px_rgba(16,185,129,0.16)]"
+            />
+            <span
+              dir="ltr"
+              className="font-display text-lg font-semibold tracking-wide lowercase text-white"
+            >
               {t.brand}
             </span>
           </div>

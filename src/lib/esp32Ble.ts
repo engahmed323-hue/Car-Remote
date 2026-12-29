@@ -1,4 +1,4 @@
-// Unified BLE transport for the Masar ESP32 Alarm & Central Lock unit.
+// Unified BLE transport for the Marasi ESP32 Alarm & Central Lock unit.
 // Uses native Android/iOS BLE via @capacitor-community/bluetooth-le inside the APK,
 // and falls back seamlessly to Web Bluetooth API in desktop Chrome/Edge.
 // All commands are signed with HMAC-SHA256 + rolling nonce (zero plaintext secrets).
@@ -134,8 +134,8 @@ export class Esp32AlarmBleSession {
   }
 
   public get deviceName(): string {
-    if (this.usingNative) return this.nativeDeviceName || "Masar-ESP32-Alarm";
-    return this.device?.name || "Masar-ESP32-Alarm";
+    if (this.usingNative) return this.nativeDeviceName || "Marasi-ESP32-Alarm";
+    return this.device?.name || "Marasi-ESP32-Alarm";
   }
 
   public get hasNonce(): boolean {
@@ -170,7 +170,7 @@ export class Esp32AlarmBleSession {
       });
 
       this.nativeDeviceId = device.deviceId;
-      this.nativeDeviceName = device.name || "Masar-ESP32-Alarm";
+      this.nativeDeviceName = device.name || "Marasi-ESP32-Alarm";
 
       await BleClient.connect(device.deviceId, () => {
         this.nativeDeviceId = null;
@@ -200,7 +200,7 @@ export class Esp32AlarmBleSession {
     }
 
     const device = await bt.requestDevice({
-      filters: [{ services: [ESP32_ALARM_SERVICE_UUID] }, { namePrefix: "Masar" }],
+      filters: [{ services: [ESP32_ALARM_SERVICE_UUID] }, { namePrefix: "Marasi" }, { namePrefix: "Masar" }],
       optionalServices: [ESP32_ALARM_SERVICE_UUID],
     });
 

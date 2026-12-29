@@ -1,0 +1,80 @@
+name: Build Android APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup Java 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps
+
+      - name: Build web assets
+        run: npm run build
+
+      - name: Add and sync Capacitor Android project
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Ensure BLE permissions in AndroidManifest.xml
+        run: |
+          python3 - <<'EOF'
+          from pathlib import Path
+          manifest_path = Path("android/app/src/main/AndroidManifest.xml")
+          text = manifest_path.read_text(encoding="utf-8")
+
+          perms = [
+              '<uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />',
+              '<uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />',
+              '<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" />',
+              '<uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />',
+              '<uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />',
+              '<uses-feature android:name="android.hardware.bluetooth_le" android:required="true" />',
+          ]
+          missing = [p for p in perms if p not in text]
+          if missing:
+              block = "\n    " + "\n    ".join(missing) + "\n"
+              text = text.replace("<application", block + "    <application", 1)
+              manifest_path.write_text(text, encoding="utf-8")
+              print("Injected BLE permissions into AndroidManifest.xml")
+          else:
+              print("BLE permissions already present")
+          EOF
+
+      - name: Build debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Masar-Car-Alarm-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30

@@ -1,6 +1,10 @@
-// Real Web Bluetooth BLE transport for the Masar ESP32 Alarm & Central Lock unit.
-// Uses Web Crypto API HMAC-SHA256 challenge-response (rolling nonce) so neither the
-// secret key nor static PIN is ever transmitted in plaintext over Bluetooth.
+// Unified BLE transport for the Masar ESP32 Alarm & Central Lock unit.
+// Uses native Android/iOS BLE via @capacitor-community/bluetooth-le inside the APK,
+// and falls back seamlessly to Web Bluetooth API in desktop Chrome/Edge.
+// All commands are signed with HMAC-SHA256 + rolling nonce (zero plaintext secrets).
+
+import { Capacitor } from "@capacitor/core";
+import { BleClient } from "@capacitor-community/bluetooth-le";
 
 export const ESP32_ALARM_SERVICE_UUID = "4fafc201-1fb5-459e-8fcc-c5c9c331914b";
 export const ESP32_ALARM_RX_CHAR_UUID = "beb5483e-36e1-4688-b7f5-ea07361b26a8"; // Write signed commands
@@ -57,6 +61,11 @@ export interface Esp32NotificationPayload {
   nonce?: string;
 }
 
+export function isBleSupportedOnDevice(): boolean {
+  if (Capacitor.isNativePlatform()) return true;
+  return typeof navigator !== "undefined" && "bluetooth" in navigator && Boolean((navigator as NavigatorWithBle).bluetooth);
+}
+
 export function generateMasterSecretHex(): string {
   const bytes = new Uint8Array(16);
   if (typeof crypto !== "undefined" && crypto.getRandomValues) {
@@ -99,25 +108,33 @@ export async function signEsp32Command(
   );
   const sigBuffer = await crypto.subtle.sign("HMAC", cryptoKey, message);
   const sigBytes = new Uint8Array(sigBuffer);
-  // First 16 bytes (32 hex chars) fits comfortably in a single BLE write frame
   return Array.from(sigBytes.slice(0, 16))
     .map((b) => b.toString(16).padStart(2, "0"))
     .join("");
 }
 
 export class Esp32AlarmBleSession {
+  // Web Bluetooth refs
   private device: BleDeviceLike | null = null;
   private rxChar: BleCharLike | null = null;
   private txChar: BleCharLike | null = null;
+
+  // Native Capacitor BLE refs
+  private nativeDeviceId: string | null = null;
+  private nativeDeviceName: string | null = null;
+  private usingNative = false;
+
   private encoder = new TextEncoder();
   private decoder = new TextDecoder();
   private currentNonce = "";
 
   public get isConnected(): boolean {
+    if (this.usingNative) return Boolean(this.nativeDeviceId);
     return Boolean(this.device?.gatt?.connected && this.rxChar);
   }
 
   public get deviceName(): string {
+    if (this.usingNative) return this.nativeDeviceName || "Masar-ESP32-Alarm";
     return this.device?.name || "Masar-ESP32-Alarm";
   }
 
@@ -125,15 +142,61 @@ export class Esp32AlarmBleSession {
     return this.currentNonce.length > 0;
   }
 
+  private handleIncomingRaw(
+    raw: string,
+    onNotify: (payload: Esp32NotificationPayload, raw: string) => void,
+  ): void {
+    try {
+      const parsed = JSON.parse(raw) as Esp32NotificationPayload;
+      if (typeof parsed.nonce === "string" && parsed.nonce.length > 0) {
+        this.currentNonce = parsed.nonce;
+      }
+      onNotify(parsed, raw);
+    } catch {
+      onNotify({}, raw);
+    }
+  }
+
   async connect(options: {
     onNotify: (payload: Esp32NotificationPayload, raw: string) => void;
     onDisconnect: () => void;
   }): Promise<string> {
+    if (Capacitor.isNativePlatform()) {
+      this.usingNative = true;
+      await BleClient.initialize();
+      const device = await BleClient.requestDevice({
+        services: [ESP32_ALARM_SERVICE_UUID],
+        optionalServices: [ESP32_ALARM_SERVICE_UUID],
+      });
+
+      this.nativeDeviceId = device.deviceId;
+      this.nativeDeviceName = device.name || "Masar-ESP32-Alarm";
+
+      await BleClient.connect(device.deviceId, () => {
+        this.nativeDeviceId = null;
+        this.currentNonce = "";
+        options.onDisconnect();
+      });
+
+      await BleClient.startNotifications(
+        device.deviceId,
+        ESP32_ALARM_SERVICE_UUID,
+        ESP32_ALARM_TX_CHAR_UUID,
+        (value: DataView) => {
+          const raw = this.decoder.decode(value.buffer.slice(value.byteOffset, value.byteOffset + value.byteLength)).trim();
+          this.handleIncomingRaw(raw, options.onNotify);
+        },
+      );
+
+      await this.sendRawCommand("NONCE");
+      return this.deviceName;
+    }
+
+    // Web Bluetooth fallback (Chrome / Edge)
+    this.usingNative = false;
     const bt = (navigator as NavigatorWithBle).bluetooth;
     if (!bt) {
-      throw new Error(
-        "المتصفح الحالي لا يدعم Web Bluetooth. استخدم Google Chrome أو Edge على الكمبيوتر أو أندرويد للربط المباشر مع ESP32.",
-      );
+      throw new Error("البلوتوث غير مدعوم في هذا المتصفح — ثبّت تطبيق APK على أندرويد أو استخدم Chrome.");
     }
 
     const device = await bt.requestDevice({
@@ -151,7 +214,7 @@ export class Esp32AlarmBleSession {
 
     const server = await device.gatt?.connect();
     if (!server) {
-      throw new Error("تعذر إنشاء اتصال GATT مع شريحة ESP32.");
+      throw new Error("تعذر الاتصال بـ ESP32.");
     }
 
     const service = await server.getPrimaryService(ESP32_ALARM_SERVICE_UUID);
@@ -163,45 +226,56 @@ export class Esp32AlarmBleSession {
       const target = ev.target as unknown as BleCharLike;
       if (!target.value) return;
       const raw = this.decoder.decode(target.value).trim();
-      try {
-        const parsed = JSON.parse(raw) as Esp32NotificationPayload;
-        if (typeof parsed.nonce === "string" && parsed.nonce.length > 0) {
-          this.currentNonce = parsed.nonce;
-        }
-        options.onNotify(parsed, raw);
-      } catch {
-        options.onNotify({}, raw);
-      }
+      this.handleIncomingRaw(raw, options.onNotify);
     });
 
-    // Request initial status + fresh rolling nonce
     await this.sendRawCommand("NONCE");
     return this.deviceName;
   }
 
   async sendRawCommand(command: string): Promise<void> {
-    if (!this.rxChar || !this.isConnected) {
-      throw new Error("وحدة ESP32 غير متصلة عبر البلوتوث حالياً.");
-    }
     const bytes = this.encoder.encode(command.trim());
+
+    if (this.usingNative) {
+      if (!this.nativeDeviceId) throw new Error("وحدة ESP32 غير متصلة.");
+      const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+      await BleClient.write(
+        this.nativeDeviceId,
+        ESP32_ALARM_SERVICE_UUID,
+        ESP32_ALARM_RX_CHAR_UUID,
+        view,
+      );
+      return;
+    }
+
+    if (!this.rxChar || !this.isConnected) {
+      throw new Error("وحدة ESP32 غير متصلة.");
+    }
     await this.rxChar.writeValue(bytes);
   }
 
   async sendSignedCommand(secretKeyHex: string, commandPayload: string): Promise<void> {
-    if (!this.rxChar || !this.isConnected) {
-      throw new Error("وحدة ESP32 غير متصلة عبر البلوتوث حالياً.");
+    if (!this.isConnected) {
+      throw new Error("وحدة ESP32 غير متصلة.");
     }
     if (!this.currentNonce) {
       await this.sendRawCommand("NONCE");
-      throw new Error("جاري تحديث شفرة الأمان من الشريحة — اضغط الأمر مرة أخرى بعد لحظة.");
+      throw new Error("جاري تحديث شفرة الأمان — أعد الضغط.");
     }
     const activeNonce = this.currentNonce;
-    this.currentNonce = ""; // Consume immediately on client side too
+    this.currentNonce = "";
     const signature = await signEsp32Command(secretKeyHex, commandPayload, activeNonce);
     await this.sendRawCommand(`${commandPayload}|${signature}`);
   }
 
   disconnect(): void {
+    if (this.usingNative && this.nativeDeviceId) {
+      const id = this.nativeDeviceId;
+      this.nativeDeviceId = null;
+      this.currentNonce = "";
+      BleClient.disconnect(id).catch(() => {});
+      return;
+    }
     try {
       this.device?.gatt?.disconnect();
     } catch {

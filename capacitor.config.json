@@ -1,0 +1,18 @@
+{
+  "appId": "com.masar.caralarm",
+  "appName": "مسار",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "BluetoothLe": {
+      "displayStrings": {
+        "scanning": "جاري البحث عن وحدة ESP32...",
+        "cancel": "إلغاء",
+        "availableDevices": "الأجهزة المتاحة",
+        "noDeviceFound": "لم يتم العثور على الوحدة"
+      }
+    }
+  }
+}
